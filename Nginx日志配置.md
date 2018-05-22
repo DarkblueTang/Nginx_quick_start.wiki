@@ -12,7 +12,7 @@ Nginx实现日志的打印主要是利用了一个名为log_format的配置。�
 
 log_format只能配置在http下面。
 
-# Log配置案例1
+# Log配置案例1  -- 查看错误日志
 输入命令：
 ```
 vim /etc/nginx/nginx.conf
@@ -38,7 +38,7 @@ systemctl restart nginx.service
 systemctl stop nginx.service
 systemctl start nginx.service
 ```
-# Log配置案例2
+# Log配置案例2 -- 查看请求状态日志
 输入命令：
 ```
 vim /etc/nginx/nginx.conf
@@ -55,7 +55,53 @@ tail /var/log/nginx/access.log
 
 ![](https://github.com/DarkblueTang/Nginx_quick_start/blob/master/images/29.jpg)
 
+# Log配置案例3 -- Nginx变量
+
+![](https://github.com/DarkblueTang/Nginx_quick_start/blob/master/images/30.jpg)
+
+## 在Log中打印User-Agent参数
+输入命令：
+```
+vim /etc/nginx/nginx.conf
+```
+```
+user  nginx;
+worker_processes  1;
+
+error_log  /var/log/nginx/error.log warn;
+pid        /var/run/nginx.pid;
 
 
+events {
+    worker_connections  1024;
+}
 
 
+http {
+    include       /etc/nginx/mime.types;
+    default_type  application/octet-stream;
+
+    log_format  main  **'$http_user_agent'** '$remote_addr - $remote_user [$time_local] "$request" '
+                      '$status $body_bytes_sent "$http_referer" '
+                      '"$http_user_agent" "$http_x_forwarded_for"';
+
+    access_log  /var/log/nginx/access.log  main;
+
+    sendfile        on;
+    #tcp_nopush     on;
+
+    keepalive_timeout  65;
+
+    #gzip  on;
+
+    include /etc/nginx/conf.d/*.conf;
+}
+
+```
+其中'$http_user_agent'是我手动添加的一部分，表示打印出请求中的User-Agent参数。
+然后查看该日志，输入命令：
+```
+tail /var/log/nginx/access.log
+```
+
+![](https://github.com/DarkblueTang/Nginx_quick_start/blob/master/images/31.jpg)
